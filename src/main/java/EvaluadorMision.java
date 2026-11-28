@@ -21,7 +21,7 @@ public class EvaluadorMision {
             throw new IllegalArgumentException("Capacidad inválida");
         }
 
-        int totalKg = 0;
+        long totalKg = 0L;
         for (int peso : cargas) {
             if (peso < 0) {
                 throw new IllegalArgumentException("Peso de carga inválido");
