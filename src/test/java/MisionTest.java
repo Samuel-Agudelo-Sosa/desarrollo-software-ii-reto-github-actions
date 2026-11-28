@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MisionTest {
+
+    private final EvaluadorMision evaluador = new EvaluadorMision();
     // Esta prueba verifica una propiedad del modelo, no la regla de capacidad.
     @Test void protegeLaListaDeCargas() {
         // Preparamos una lista modificable para observar si el modelo mantiene una copia.
@@ -15,4 +17,43 @@ class MisionTest {
         assertEquals(List.of(400, 600), mision.cargasKg());
     }
     // RETO: agreguen pruebas del evaluador; estas aún no están cubiertas.
+
+    @Test void aceptaCapacidadExacta() {
+        var mision = new Mision("Aurora", 1000, List.of(400, 600));
+        assertTrue(evaluador.puedeDespegar(mision));
+    }
+
+    @Test void aceptaCargaInferiorAlLimite() {
+        var mision = new Mision("Aurora", 1000, List.of(400, 300));
+        assertTrue(evaluador.puedeDespegar(mision));
+    }
+
+    @Test void rechazaCargaSuperiorAlLimite() {
+        var mision = new Mision("Aurora", 1000, List.of(400, 601));
+        assertFalse(evaluador.puedeDespegar(mision));
+    }
+
+    @Test void lanzaExcepcionConPesoNegativo() {
+        var mision = new Mision("Aurora", 1000, List.of(400, -1));
+        assertThrows(IllegalArgumentException.class, () -> evaluador.puedeDespegar(mision));
+    }
+
+    @Test void lanzaExcepcionConCapacidadInvalida() {
+        var misionCero = new Mision("Aurora", 0, List.of(100));
+        var misionNegativa = new Mision("Aurora", -500, List.of(100));
+
+        assertThrows(IllegalArgumentException.class, () -> evaluador.puedeDespegar(misionCero));
+        assertThrows(IllegalArgumentException.class, () -> evaluador.puedeDespegar(misionNegativa));
+    }
+
+    @Test void aceptaListaVaciaConCapacidadPositiva() {
+        var mision = new Mision("Aurora", 1000, List.of());
+        assertTrue(evaluador.puedeDespegar(mision));
+    }
+
+    @Test void evitaDesbordamientoConSumaDePesosGrandes() {
+        var mision = new Mision("Titan", Integer.MAX_VALUE, List.of(1_500_000_000, 1_500_000_000));
+        assertFalse(evaluador.puedeDespegar(mision));
+    }
+    
 }
